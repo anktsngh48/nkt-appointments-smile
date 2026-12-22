@@ -156,9 +156,17 @@ input.err{border-color:#dc3545;}
   box-sizing:border-box;
 }
 
-.hiddenInput{
-  opacity:0;position:fixed;top:-9999px;left:-9999px;
-  height:1px;width:1px;pointer-events:none;
+/* ── ADMIN LOGIN (opens when the title is tapped) ─────────── */
+#adminPanel{
+  display:none;background:white;padding:14px 20px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.08);
+}
+#adminPanel.open{display:block;}
+.adminRow{display:flex;gap:8px;max-width:600px;margin:auto;}
+.adminRow input{flex:1;min-width:0;margin-top:0;font-size:16px;}
+.adminRow button{
+  padding:0 20px;border:none;border-radius:8px;background:#007bff;
+  color:white;font-size:15px;font-weight:600;cursor:pointer;
 }
 </style>
 </head>
@@ -175,7 +183,13 @@ input.err{border-color:#dc3545;}
   Smile Dental Hospital
   <span id="headerAddress"></span>
 </div>
-<input type="password" id="adminInput" class="hiddenInput" autocomplete="off">
+<div id="adminPanel">
+  <div class="adminRow">
+    <input type="password" id="adminInput" placeholder="Admin password"
+           aria-label="Admin password" autocomplete="off">
+    <button type="button" id="adminBtn">Open</button>
+  </div>
+</div>
 
 <div class="container">
 
@@ -732,14 +746,24 @@ function setState(s) {
 function setStatus(m,c){$status.textContent=m;$status.className=c;}
 function clearStatus(){$status.textContent="";$status.className="";}
 
-// ── ADMIN (header tap → redirect) ────────────────────────────────
+// ── ADMIN (title tap → password box → redirect) ──────────────────
+const $admPanel = document.getElementById("adminPanel");
+
+function openAdmin(){
+  window.location.href="https://anktsngh48.github.io/nkt-appointments-smile-edit-sheets/";
+}
+function submitAdmin(){
+  if(adminPassword&&$adm.value.trim()===adminPassword.trim()) openAdmin();
+}
 document.getElementById("headerBar").addEventListener("click",()=>{
-  $adm.value="";$adm.style.pointerEvents="auto";$adm.focus();
+  $adm.value="";
+  if($admPanel.classList.toggle("open")) $adm.focus(); else $adm.blur();
 });
 $adm.addEventListener("input",()=>{
-  if(adminPassword&&$adm.value===adminPassword)
-    window.location.href="https://anktsngh48.github.io/nkt-appointments-smile-edit-sheets/";
+  if(adminPassword&&$adm.value===adminPassword) openAdmin();
 });
+$adm.addEventListener("keydown",e=>{ if(e.key==="Enter") submitAdmin(); });
+document.getElementById("adminBtn").addEventListener("click",submitAdmin);
 </script>
 </body>
 </html>
