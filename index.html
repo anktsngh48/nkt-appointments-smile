@@ -3,7 +3,7 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Smile Dental Hospital</title>
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.0/build/qrcode.js"></script>
 <style>
 /* ── PRELOADER ─────────────────────────────────────────────── */
 #preloader{
@@ -638,12 +638,14 @@ async function buildReceipt(b) {
   try {
     qrDataURL = await QRCode.toDataURL(
       "T:"+b.token+" "+b.name+" "+b.doctor+" "+b.clinic+" "+b.date,
-      { width:64, margin:1, color:{ dark:"#000000", light:"#00000000" } }
+      { width:256, margin:1, color:{ dark:"#000000", light:"#00000000" } }
     );
   } catch(e) {}
   const lines = buildLines(b);
+  // Dry run on a scratch canvas so the height matches the text exactly
+  const mctx = document.createElement("canvas").getContext("2d");
   let H = TH + 4;
-  for (const l of lines) H += measureH(l);
+  for (const l of lines) H = drawLine(mctx, l, H, W, PAD);
   if (qrDataURL) H += 52;
   H += TH + 4;
   const canvas = document.createElement("canvas");
@@ -651,7 +653,7 @@ async function buildReceipt(b) {
   const ctx = canvas.getContext("2d");
   ctx.scale(SCALE, SCALE);
   // Zigzag clip
-  const tW=7, nT=Math.floor(W/tW), tS=(W-nT*tW)/2;
+  const nT=Math.round(W/7), tW=W/nT, tS=0; // teeth fill the full width, so corners match
   ctx.beginPath(); ctx.moveTo(0,TH);
   for(let i=0;i<nT;i++){const x=tS+i*tW;ctx.lineTo(x+tW/2,0);ctx.lineTo(x+tW,TH);}
   ctx.lineTo(W,TH);ctx.lineTo(W,H-TH);
@@ -685,10 +687,6 @@ function buildLines(b){
   g(5); d(); g(4); c("** APPOINTMENT CONFIRMED **",7,true,"#000"); g(2);
   c("Carry this to your appointment",6.5,false,"#888"); g(6);
   return L;
-}
-function measureH(l){
-  if(l.t==="gap") return l.h||4; if(l.t==="dash") return 8;
-  if(l.t==="c")   return(l.sz||8)*1.55; if(l.t==="row") return 20; return 8;
 }
 function drawLine(ctx,l,y,W,PAD){
   ctx.textBaseline="top";
